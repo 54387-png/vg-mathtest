@@ -1427,6 +1427,31 @@
         setInterval(() => {
             if (isSystemClosed()) showSystemClosedOverlay();
         }, 1000);
+       async function verifyUserStillExists() {
+    const saved = localStorage.getItem('math_current_user');
+    if (!saved) return;
+    try {
+        const user = JSON.parse(saved);
+        const userEmail = (user.email || '').trim().toLowerCase();
+        if (!userEmail) return;
+
+        const res = await fetch(GAS_WEB_APP_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'checkUser', email: userEmail })
+        });
+        const data = await res.json();
+
+        if (data.success && data.exists === false) {
+            localStorage.removeItem('math_current_user');
+            alert('บัญชีของคุณถูกลบหรือระงับการใช้งานโดยผู้ดูแลระบบ');
+            location.reload();
+        }
+    } catch (e) {}
+}
+
+verifyUserStillExists();
+setInterval(verifyUserStillExists, 15000); 
     </script>
 </body>
 </html>
