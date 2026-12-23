@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบสอบออนไลน์ คณิตศาสตร์ ม.2 | เส้นขนานและความเท่ากันทุกประการ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Sarabun', sans-serif; }
+        .blur-penalty { filter: blur(8px); pointer-events: none; transition: filter 0.3s ease; }
+        @keyframes crownFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+        .crown-float { animation: crownFloat 2s ease-in-out infinite; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header / Navbar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                    <i data-lucide="compass" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">สอบคณิตศาสตร์ ม.2</h1>
+                    <p class="text-[11px] text-slate-500 truncate hidden sm:block">เส้นขนานและความเท่ากันทุกประการ</p>
+                </div>
+            </div>
+
+            <div id="userHeaderInfo" class="hidden flex items-center gap-1.5 sm:gap-2">
+                <div class="text-right hidden md:block">
+                    <p id="headerUserName" class="text-sm font-semibold text-slate-800 leading-none">ชื่อผู้ใช้</p>
+                    <p id="headerUserEmail" class="text-[11px] text-slate-500 mt-0.5">email@example.com</p>
+                </div>
+                <span id="adminBadgeHeader" class="hidden px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-500 to-rose-500 text-white text-[10px] font-bold shadow-sm shrink-0">👑 แอดมิน</span>
+                <button onclick="openNotifModal()" class="relative p-2 rounded-lg text-slate-600 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 transition" title="การแจ้งเตือน">
+                    <i data-lucide="bell" class="w-4 h-4"></i>
+                    <span id="notifDot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white"></span>
+                </button>
+                <button onclick="openChatModal()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition" title="แชทส่วนตัว">
+                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">แชท</span>
+                </button>
+                <button onclick="openAccountModal()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition" title="จัดการบัญชี">
+                    <i data-lucide="user-cog" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">บัญชี</span>
+                </button>
+                <button onclick="logout()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 transition" title="ออกจากระบบ">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">ออก</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- Section 1: Auth -->
+        <section id="authSection" class="max-w-md mx-auto">
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-gradient-to-br from-indigo-600 to-violet-700 p-6 text-white text-center">
+                    <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-sm mx-auto flex items-center justify-center mb-3">
+                        <i data-lucide="graduation-cap" class="w-7 h-7"></i>
+                    </div>
+                    <h2 class="text-xl font-bold">ระบบสอบออนไลน์ ม.2</h2>
+                    <p class="text-indigo-100 text-xs mt-1">คลังข้อสอบ 60 ข้อ • สุ่มสอบ 10 ข้อพร้อมบทพิสูจน์</p>
+                </div>
+
+                <div class="flex border-b border-slate-100 text-sm font-semibold">
+                    <button id="tabLogin" onclick="switchAuthTab('login')" class="flex-1 py-3 text-indigo-600 border-b-2 border-indigo-600 transition">เข้าสู่ระบบ</button>
+                    <button id="tabRegister" onclick="switchAuthTab('register')" class="flex-1 py-3 text-slate-500 border-b-2 border-transparent hover:text-slate-700 transition">สมัครสมาชิก</button>
+                    <button id="tabForgot" onclick="switchAuthTab('forgot')" class="flex-1 py-3 text-slate-500 border-b-2 border-transparent hover:text-slate-700 transition">ลืมรหัสผ่าน</button>
+                </div>
+
+                <div class="p-6">
+                    <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">อีเมล</label>
+                            <input type="email" id="loginEmail" required placeholder="name@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่าน</label>
+                            <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm">
+                        </div>
+                        <button type="submit" id="btnLogin" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition">เข้าสู่ระบบ</button>
+                    </form>
+
+                    <form id="registerForm" onsubmit="handleRegister(event)" class="hidden space-y-4">
+                        <div id="systemClosedBanner" class="hidden p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold text-center leading-relaxed">
+                            ⛔ ระบบนี้สิ้นสุดลงแล้ว เมื่อการสอบกลางภาคเสร็จสิ้นสมบูรณ์<br>
+                            <span class="text-[11px] font-normal text-rose-600">(ปิดรับสมัครตั้งแต่ 24 ธันวาคม 2569 เวลา 08:30 น.)</span>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อ-นามสกุล (1 ชื่อ ต่อ 1 อีเมล)</label>
+                            <input type="text" id="regName" required placeholder="เช่น ด.ช.รักเรียน ขยันยิ่ง" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">อีเมล</label>
+                            <input type="email" id="regEmail" required placeholder="name@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่าน</label>
+                            <input type="password" id="regPassword" required minlength="4" placeholder="อย่างน้อย 4 ตัวอักษร" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm">
+                        </div>
+                        <button type="submit" id="btnRegister" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition">สมัครสมาชิก</button>
+                    </form>
+
+                    <form id="forgotForm" onsubmit="handleForgot(event)" class="hidden space-y-4">
+                        <p class="text-xs text-slate-500 leading-relaxed">กรอกอีเมลที่ใช้สมัคร ระบบจะส่งรหัสผ่านชั่วคราวใหม่ไปให้ทางอีเมลของคุณ</p>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">อีเมลที่ลงทะเบียน</label>
+                            <input type="email" id="forgotEmail" required placeholder="name@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm">
+                        </div>
+                        <button type="submit" id="btnForgot" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm shadow-sm transition">ส่งอีเมลยืนยันตัวตน</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Dashboard -->
+        <section id="dashboardSection" class="hidden space-y-6">
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-5 sm:p-7">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+                    <div>
+                        <p class="text-xs font-semibold text-indigo-600 uppercase tracking-wider">ยินดีต้อนรับ</p>
+                        <h2 id="dashUserName" class="text-2xl font-extrabold text-slate-900 mt-0.5">นักเรียน</h2>
+                        <p class="text-xs text-slate-500 mt-1">เลือกโหมดการสอบที่ต้องการด้านล่าง (สุ่ม 10 ข้อจาก 60 ข้อ)</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="px-4 py-2.5 rounded-2xl bg-amber-50 border border-amber-200/80 text-center">
+                            <p class="text-[10px] font-bold text-amber-700">คะแนนโบนัสสะสม</p>
+                            <p id="dashBonusPoints" class="text-lg font-extrabold text-amber-600">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
+                    <button onclick="startExam('fun')" class="group text-left p-5 rounded-2xl bg-gradient-to-br from-indigo-50 to-violet-50 border border-indigo-200 hover:border-indigo-400 hover:shadow-md transition">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="px-2.5 py-1 rounded-full bg-indigo-600 text-white text-[11px] font-bold">โหมดสนุก</span>
+                            <i data-lucide="gamepad-2" class="w-5 h-5 text-indigo-600 group-hover:scale-110 transition"></i>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-900">ทำข้อสอบ + สุ่มมินิเกม</h3>
+                        <p class="text-xs text-slate-600 mt-1">สุ่มเกมพักสมองทุก 2–8 นาที เล่นดีได้ +แต้ม พลาดโดน -แต้ม (สูงสุด 100)</p>
+                    </button>
+
+                    <button onclick="startExam('serious')" class="group text-left p-5 rounded-2xl bg-gradient-to-br from-slate-50 to-slate-100 border border-slate-200 hover:border-slate-400 hover:shadow-md transition">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="px-2.5 py-1 rounded-full bg-slate-800 text-white text-[11px] font-bold">โหมดจริงจัง</span>
+                            <i data-lucide="target" class="w-5 h-5 text-slate-700 group-hover:scale-110 transition"></i>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-900">สมาธิเต็มที่ (ไม่มีเกมรบกวน)</h3>
+                        <p class="text-xs text-slate-600 mt-1">เหมาะสำหรับฝึกทำข้อสอบจริงจัง จับเวลาอย่างเดียวไม่มีเกมเด้ง</p>
+                    </button>
+                </div>
+
+                <div class="mt-4 flex justify-end">
+                    <button onclick="openGameModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        <span>เปิดคลัง 10 มินิเกมอาร์เคด</span>
+                    </button>
+                </div>
+
+                <!-- Leaderboard -->
+                <div class="mt-8 pt-6 border-t border-slate-100">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="trophy" class="w-5 h-5 text-amber-500"></i>
+                            อันดับคะแนนสูงสุด &amp; เวลาน้อยสุด
+                        </h3>
+                        <button onclick="loadLeaderboard()" class="text-xs text-indigo-600 hover:underline font-medium">รีเฟรชอันดับ</button>
+                    </div>
+                    <div id="leaderboardChart" class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 sm:p-6 min-h-[210px] flex items-end justify-around gap-2 sm:gap-4 overflow-x-auto">
+                        <p class="text-xs text-slate-400 self-center">กำลังโหลดอันดับ...</p>
+                    </div>
+                </div>
+
+                <!-- Social Feed -->
+                <div class="mt-8 pt-6 border-t border-slate-100">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="message-square" class="w-5 h-5 text-indigo-600"></i>
+                            ฟีดพูดคุย (Social Feed)
+                        </h3>
+                        <button onclick="loadComments()" class="text-xs text-indigo-600 hover:underline font-medium">รีเฟรชฟีด</button>
+                    </div>
+
+                    <div id="trendingHashtagsBox" class="hidden mb-4 p-2.5 rounded-2xl bg-indigo-50/70 border border-indigo-100">
+                        <div class="text-[11px] font-bold text-indigo-700 mb-1.5 flex items-center gap-1">
+                            <i data-lucide="hash" class="w-3.5 h-3.5"></i> #ยอดฮิต
+                        </div>
+                        <div id="trendingHashtagsList" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+
+                    <form onsubmit="handleAddComment(event)" class="bg-slate-50 border border-slate-200 rounded-2xl p-3 mb-4">
+                        <div class="flex gap-2.5 items-start">
+                            <div id="composerAvatar" class="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 text-white font-bold text-sm flex items-center justify-center shrink-0">U</div>
+                            <div class="flex-1 flex flex-col gap-2 min-w-0">
+                                <textarea id="commentInput" rows="2" maxlength="500" placeholder="พิมพ์ข้อความ... (กด Enter ขึ้นบรรทัดใหม่ | **ตัวหนา** | *ตัวเอียง* | #แท็ก | @ชื่อ)"
+                                    class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm resize-y"></textarea>
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <button type="button" onclick="wrapTextFormat('commentInput', '**')" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-indigo-50 text-slate-700 text-xs font-bold transition" title="ตัวหนา">B</button>
+                                        <button type="button" onclick="wrapTextFormat('commentInput', '*')" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-indigo-50 text-slate-700 text-xs italic font-semibold transition" title="ตัวเอียง">I</button>
+                                    </div>
+                                    <button type="submit" id="btnSendComment" class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+                                        <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                                        <span>โพสต์</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+
+                    <div id="commentsList" class="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+                        <p class="text-xs text-slate-400 text-center py-4">กำลังโหลดฟีด...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Exam -->
+        <section id="examSection" class="hidden max-w-3xl mx-auto space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+                <div class="flex items-center gap-3">
+                    <span id="examModeBadge" class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold">โหมดสนุก</span>
+                    <span class="text-sm font-bold text-slate-800">ข้อ <span id="qCurrent">1</span> / <span id="qTotal">10</span></span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="text-xs font-semibold text-slate-600 flex items-center gap-1">
+                        <i data-lucide="clock" class="w-4 h-4 text-indigo-600"></i>
+                        <span id="examTimer">00:00</span>
+                    </span>
+                    <button id="btnPlayGameDuringExam" onclick="openGameModal()" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-bold transition">🎮 เล่นเกมพักสมอง</button>
+                    <button onclick="showDashboard()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-medium transition">กลับหน้าหลัก</button>
+                </div>
+            </div>
+
+            <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                <div id="examProgressBar" class="bg-indigo-600 h-full transition-all duration-300" style="width: 10%"></div>
+            </div>
+
+            <div id="examBlurWrapper" class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm transition">
+                <div class="mb-2">
+                    <span id="qTopic" class="inline-block px-2.5 py-0.5 rounded-full bg-violet-50 text-violet-700 text-[11px] font-semibold">เส้นขนาน</span>
+                </div>
+                <h3 id="qText" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed mb-6">คำถาม</h3>
+                <div id="qOptions" class="space-y-3"></div>
+
+                <div class="flex items-center justify-between gap-3 mt-8 pt-4 border-t border-slate-100">
+                    <button id="btnPrevQ" onclick="prevQuestion()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition">ก่อนหน้า</button>
+                    <button id="btnNextQ" onclick="nextQuestion()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">ข้อถัดไป</button>
+                    <button id="btnSubmitExam" onclick="submitExam()" class="hidden px-6 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition">ส่งคำตอบและดูเฉลย</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Result & Proofs -->
+        <section id="resultSection" class="hidden max-w-3xl mx-auto space-y-6">
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 text-center shadow-sm">
+                <div class="w-16 h-16 rounded-2xl bg-amber-100 text-amber-600 mx-auto flex items-center justify-center mb-3">
+                    <i data-lucide="award" class="w-9 h-9"></i>
+                </div>
+                <h2 class="text-2xl font-extrabold text-slate-900">สรุปผลคะแนนการสอบ</h2>
+                <p id="resTimeText" class="text-xs text-slate-500 mt-1">ใช้เวลา 00:00</p>
+                <div class="flex items-center justify-center gap-6 my-5">
+                    <div>
+                        <p class="text-xs text-slate-500">คะแนนสอบ</p>
+                        <p class="text-3xl font-extrabold text-indigo-600"><span id="resScore">0</span> / <span id="resTotal">10</span></p>
+                    </div>
+                    <div class="h-10 w-px bg-slate-200"></div>
+                    <div>
+                        <p class="text-xs text-slate-500">โบนัสเกมสะสม</p>
+                        <p id="resBonus" class="text-3xl font-extrabold text-amber-500">0</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap justify-center gap-3">
+                    <button onclick="showDashboard()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">กลับหน้าหลัก / ดูอันดับ</button>
+                    <button onclick="startExam(currentExamMode)" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold transition">สุ่มสอบใหม่อีกครั้ง</button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                <h3 class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+                    <i data-lucide="book-open-check" class="w-5 h-5 text-emerald-600"></i>
+                    เฉลยละเอียดและบทพิสูจน์
+                </h3>
+                <div id="proofReviewList" class="space-y-4"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal: Mini-Games Arcade (10 Games) -->
+    <div id="gameModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+                <h3 id="gameModalTitle" class="text-base font-bold text-slate-900">คลัง 10 มินิเกมอาร์เคด</h3>
+                <button onclick="closeGameModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="gameSelector" class="space-y-2 overflow-y-auto pr-1 flex-1"></div>
+            <div id="gameArena" class="hidden flex-col items-center gap-3 flex-1 overflow-y-auto">
+                <p id="gameInstruction" class="text-xs text-slate-600 text-center bg-slate-50 px-3 py-2 rounded-xl w-full"></p>
+                <div id="gamePlayArea" class="w-full flex flex-col items-center justify-center min-h-[210px]"></div>
+                <button onclick="backToGameSelector()" class="w-full py-2 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-slate-50">เลือกเกมอื่น</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Notifications -->
+    <div id="notifModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+                <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="bell" class="w-5 h-5 text-rose-500"></i>
+                    การแจ้งเตือนแท็ก
+                </h3>
+                <button onclick="closeModal('notifModal')" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div id="notifList" class="space-y-2 overflow-y-auto pr-1 flex-1 text-xs">
+                <p class="text-slate-400 text-center py-6">ยังไม่มีการแจ้งเตือนใหม่</p>
+            </div>
+            <button onclick="clearNotifs()" class="mt-3 py-2 rounded-xl border border-slate-200 text-slate-600 text-xs font-medium hover:bg-slate-50">ล้างการแจ้งเตือนทั้งหมด</button>
+        </div>
+    </div>
+
+    <!-- Modal: Private Chat (DM) -->
+    <div id="chatModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-5 shadow-2xl max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+                <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="message-circle" class="w-5 h-5 text-emerald-500"></i>
+                    แชทส่วนตัว (DM)
+                </h3>
+                <button onclick="closeModal('chatModal')" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="mb-3 bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3">
+                <label class="block text-[10px] font-bold text-emerald-800 mb-1">ชื่อเพื่อน <span id="dmTargetAdminBadge"></span></label>
+                <input type="text" id="dmTargetInput" list="dmFriendsList" placeholder="พิมพ์ชื่อเพื่อน..." onchange="renderDmMessages()"
+                    class="w-full px-3 py-1.5 rounded-xl bg-white border border-emerald-200 text-xs outline-none focus:border-emerald-500">
+                <datalist id="dmFriendsList"></datalist>
+            </div>
+            <div id="dmMessagesBox" class="flex-1 min-h-[190px] max-h-[260px] overflow-y-auto bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2 mb-3 text-xs">
+                <p class="text-slate-400 text-center py-8">พิมพ์ชื่อเพื่อนด้านบนเพื่อเริ่มแชทส่วนตัว</p>
+            </div>
+            <form onsubmit="sendDmMessage(event)" class="flex flex-col gap-2">
+                <textarea id="dmMessageInput" rows="2" required placeholder="พิมพ์ข้อความ... (Enter ขึ้นบรรทัดใหม่ | Ctrl+Enter ส่ง | **หนา** | *เอียง*)"
+                    onkeydown="if(event.key==='Enter' && (event.ctrlKey || event.metaKey)){event.preventDefault(); sendDmMessage(event);}"
+                    class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-xs resize-y"></textarea>
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="wrapTextFormat('dmMessageInput', '**')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition" title="ตัวหนา">B</button>
+                        <button type="button" onclick="wrapTextFormat('dmMessageInput', '*')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs italic font-semibold transition" title="ตัวเอียง">I</button>
+                    </div>
+                    <button type="submit" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">ส่งข้อความ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Account Management -->
+    <div id="accountModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="user-cog" class="w-5 h-5 text-indigo-600"></i>
+                    จัดการบัญชีผู้ใช้
+                </h3>
+                <button onclick="closeModal('accountModal')" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="handleUpdateProfile(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">เปลี่ยนชื่อ-นามสกุล</label>
+                    <input type="text" id="accNewName" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:border-indigo-500 outline-none text-sm">
+                </div>
+                <div class="pt-2 border-t border-slate-100">
+                    <p class="text-[11px] font-semibold text-slate-500 mb-2">เปลี่ยนรหัสผ่าน (เว้นว่างไว้หากไม่ต้องการเปลี่ยน)</p>
+                    <div class="space-y-2.5">
+                        <input type="password" id="accOldPass" placeholder="รหัสผ่านเดิม" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:border-indigo-500 outline-none text-sm">
+                        <input type="password" id="accNewPass" minlength="4" placeholder="รหัสผ่านใหม่ (อย่างน้อย 4 ตัว)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:border-indigo-500 outline-none text-sm">
+                    </div>
+                </div>
+                <button type="submit" id="btnSaveAccount" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition">บันทึกการเปลี่ยนแปลง</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Fullscreen Black Overlay: System Closed -->
+    <div id="systemClosedOverlay" class="fixed inset-0 bg-black text-white z-[100] hidden items-center justify-center p-6 text-center">
+        <div class="max-w-md space-y-5">
+            <div class="w-20 h-20 rounded-full bg-rose-500/20 border border-rose-500/50 text-rose-400 mx-auto flex items-center justify-center text-4xl">⛔</div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">ระบบนี้สิ้นสุดลงแล้ว</h2>
+            <p class="text-sm sm:text-base text-slate-300 leading-relaxed">เมื่อการสอบกลางภาคเสร็จสิ้นสมบูรณ์<br>ขอบคุณทุกคนที่เข้าร่วมการใช้งาน</p>
+            <p id="systemClosedTimeText" class="text-xs text-slate-400"></p>
+            <div class="pt-3">
+                <button type="button" onclick="exitWebsite()" class="w-full sm:w-auto px-8 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-sm font-bold text-white shadow-lg transition active:scale-95">
+                    ออกจากเว็บไซต์
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Confirm Delete Post (Admin) -->
+    <div id="confirmDeleteModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center">
+            <div class="w-14 h-14 rounded-2xl bg-rose-100 text-rose-600 mx-auto flex items-center justify-center text-2xl mb-3">🗑️</div>
+            <h3 class="text-base font-bold text-slate-900">ยืนยันการลบโพสต์</h3>
+            <p class="text-xs text-slate-500 mt-1.5">โพสต์นี้จะถูกลบออกจากฟีดพูดคุยและฐานข้อมูลอย่างถาวร</p>
+            <div class="flex gap-2.5 mt-5">
+                <button type="button" onclick="closeModal('confirmDeleteModal')" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-slate-50 transition">ยกเลิก</button>
+                <button type="button" id="btnConfirmDeletePost" onclick="confirmDeletePost()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">ลบโพสต์</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden"></div>
+
+    <script>
+        const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz8wF2MeM8Dcpig33kTx88dEGAmOLxu72K5OUFEXS2aGIU1HOUqMwggvZKTFV9JfUIA/exec";
+        const SYSTEM_CLOSE_TIME = new Date("2026-12-24T08:30:00+07:00").getTime();
+
+        function isSystemClosed() { return Date.now() >= SYSTEM_CLOSE_TIME; }
+        function showSystemClosedOverlay(customMsg) {
+            const el = document.getElementById('systemClosedOverlay');
+            const tEl = document.getElementById('systemClosedTimeText');
+            if (tEl) tEl.textContent = customMsg || '(ปิดระบบตั้งแต่ 24 ธันวาคม 2569 เวลา 08:30 น.)';
+            if (el) { el.classList.remove('hidden'); el.classList.add('flex'); }
+            document.body.style.overflow = 'hidden';
+        }
+        function exitWebsite() {
+            window.close();
+            setTimeout(() => {
+                if (!window.closed) {
+                    if (window.history.length > 1) window.history.back();
+                    else window.location.href = 'about:blank';
+                }
+            }, 150);
+        }
+
+        let currentUser = null;
+        let currentExamMode = 'fun';
+        let examQuestions = [];
+        let userAnswers = [];
+        let currentQIndex = 0;
+        let examTimerInterval = null;
+        let examSeconds = 0;
+        let randomGameTimeout = null;
+        let activeGameCleanup = null;
+        let bonusPoints = Number(localStorage.getItem('math_bonus_points') || 0);
+        let knownAdminNames = {};
+
+        function buildQuestionBank() {
+            const q = [
+                { t:'เส้นขนาน', q:'เมื่อเส้นตรงเส้นหนึ่งตัดเส้นตรงคู่หนึ่ง เส้นตรงคู่นั้นขนานกัน ก็ต่อเมื่อมุมภายในที่อยู่บนข้างเดียวกันของเส้นตัดรวมกันเท่ากับเท่าใด?', o:['90°','180°','270°','360°'], a:1, p:'สมบัติพื้นฐานของเส้นขนาน: มุมภายในบนข้างเดียวกันของเส้นตัดรวมกันเท่ากับ 180°' },
+                { t:'เส้นขนาน', q:'ถ้ามุมภายในที่อยู่บนข้างเดียวกันของเส้นตัดมีขนาด 65° และ x° แล้วเส้นตรงจะขนานกันเมื่อ x เท่ากับเท่าใด?', o:['105°','115°','125°','135°'], a:1, p:'พิสูจน์: 65° + x = 180° ⇒ x = 180° - 65° = 115°' },
+                { t:'เส้นขนาน', q:'ข้อใดกล่าวถูกต้องเกี่ยวกับมุมแย้งของเส้นขนาน?', o:['รวมกันได้ 90°','มีขนาดเท่ากัน','รวมกันได้ 180°','ต่างกัน 45°'], a:1, p:'ทฤษฎีบท: เส้นตรงตัดเส้นตรงคู่หนึ่งจะขนานกันก็ต่อเมื่อมุมแย้งมีขนาดเท่ากัน' },
+                { t:'เส้นขนาน', q:'มุมภายนอกและมุมภายในที่อยู่ตรงข้ามบนข้างเดียวกันของเส้นตัดของเส้นขนานมีความสัมพันธ์อย่างไร?', o:['มีขนาดเท่ากัน','รวมกันได้ 90°','รวมกันได้ 180°','มีขนาดเป็นสองเท่า'], a:0, p:'ทฤษฎีบท: เส้นตรงคู่หนึ่งขนานกันก็ต่อเมื่อมุมภายนอกและมุมภายในที่อยู่ตรงข้ามบนข้างเดียวกันมีขนาดเท่ากัน' },
+                { t:'สามเหลี่ยม', q:'ผลรวมของขนาดมุมภายในทั้งสามมุมของรูปสามเหลี่ยมใดๆ เท่ากับเท่าใด?', o:['90°','180°','270°','360°'], a:1, p:'ทฤษฎีบท: มุมภายในทั้งสามมุมของรูปสามเหลี่ยมรวมกันเท่ากับ 180° เสมอ' },
+                { t:'สามเหลี่ยม', q:'ถ้าต่อด้านหนึ่งของรูปสามเหลี่ยมออกไป มุมภายนอกที่เกิดขึ้นจะเท่ากับข้อใด?', o:['ผลต่างของมุมประชิด','ผลบวกของมุมภายในที่ไม่ใช่มุมประชิด','180° ลบมุมตรงข้าม','90° เสมอ'], a:1, p:'ทฤษฎีบท: มุมภายนอกของรูปสามเหลี่ยมเท่ากับผลบวกของมุมภายในที่ไม่ใช่มุมประชิดของมุมภายนอกนั้น' },
+                { t:'ความเท่ากันทุกประการ', q:'ข้อใดคือความสัมพันธ์แบบ ม.ม.ด. (มุม-มุม-ด้าน)?', o:['ด้านเท่ากัน 3 คู่','มุมเท่ากัน 2 คู่ และด้านตรงข้ามมุมคู่หนึ่งยาวเท่ากัน','มุมเท่ากัน 3 คู่','ด้าน 2 คู่และมุมในระหว่างเท่ากัน'], a:1, p:'นิยาม ม.ม.ด.: มีมุมเท่ากัน 2 คู่ และด้านคู่ที่อยู่ตรงข้ามกับมุมคู่ที่เท่ากันยาวเท่ากัน 1 คู่' },
+                { t:'ความเท่ากันทุกประการ', q:'ความสัมพันธ์แบบใดที่ "ไม่" สามารถสรุปได้ว่ารูปสามเหลี่ยมสองรูปเท่ากันทุกประการ?', o:['ด.ด.ด.','ด.ม.ด.','ม.ม.ม.','ม.ด.ม.'], a:2, p:'พิสูจน์: ม.ม.ม. ทำให้เกิดสามเหลี่ยมคล้ายเท่านั้น ขนาดอาจแตกต่างกันได้' },
+                { t:'สามเหลี่ยม', q:'รูปสามเหลี่ยมหน้าจั่วมีมุมยอด 40° มุมที่ฐานแต่ละมุมจะมีขนาดเท่าใด?', o:['50°','60°','70°','80°'], a:2, p:'พิสูจน์: มุมที่ฐานเท่ากัน ให้เป็น x ⇒ 40° + 2x = 180° ⇒ 2x = 140° ⇒ x = 70°' },
+                { t:'เส้นขนาน', q:'เส้นตรง L₁ // L₂ มีเส้นตัดทำให้เกิดมุมแย้ง (3x - 10)° และ 50° จงหาค่า x', o:['15','20','25','30'], a:1, p:'พิสูจน์: มุมแย้งเท่ากัน ⇒ 3x - 10 = 50 ⇒ 3x = 60 ⇒ x = 20' }
+            ];
+            for (let i = 11; i <= 60; i++) {
+                if (i % 3 === 0) {
+                    const a = 30 + (i * 7) % 100;
+                    const ans = 180 - a;
+                    q.push({ t:'เส้นขนาน', q:`[ข้อ ${i}] เส้นตรง AB // CD มีเส้นตัด EF ทำให้เกิดมุมภายในข้างเดียวกันคือ ${a}° และ y° จงหาค่า y`, o:[`${ans - 10}°`, `${ans}°`, `${ans + 10}°`, `${ans + 15}°`], a:1, p:`พิสูจน์: เนื่องจาก AB // CD มุมภายในบนข้างเดียวกันรวมกันได้ 180° จะได้ ${a}° + y = 180° ⇒ y = ${ans}°` });
+                } else if (i % 3 === 1) {
+                    const m1 = 35 + (i * 5) % 50;
+                    const m2 = 40 + (i * 3) % 45;
+                    const m3 = 180 - m1 - m2;
+                    q.push({ t:'สามเหลี่ยม', q:`[ข้อ ${i}] รูปสามเหลี่ยม ABC มีมุม A = ${m1}° และมุม B = ${m2}° จงหาขนาดของมุม C`, o:[`${m3}°`, `${m3 + 5}°`, `${m3 - 5}°`, `${m3 + 10}°`], a:0, p:`พิสูจน์: ผลรวมมุมภายในสามเหลี่ยมเท่ากับ 180° ⇒ C = 180° - (${m1}° + ${m2}°) = ${m3}°` });
+                } else {
+                    const ext1 = 30 + (i * 4) % 50;
+                    const ext2 = 45 + (i * 2) % 45;
+                    const extAns = ext1 + ext2;
+                    q.push({ t:'สามเหลี่ยมและบทพิสูจน์', q:`[ข้อ ${i}] มุมภายในที่ไม่ใช่มุมประชิดของมุมภายนอกรูปสามเหลี่ยมมีขนาด ${ext1}° และ ${ext2}° จงหามุมภายนอกนั้น`, o:[`${extAns - 10}°`, `${extAns - 5}°`, `${extAns}°`, `${extAns + 10}°`], a:2, p:`พิสูจน์: ทฤษฎีบทมุมภายนอกของรูปสามเหลี่ยม = ผลบวกของมุมภายในที่ไม่ใช่มุมประชิด = ${ext1}° + ${ext2}° = ${extAns}°` });
+                }
+            }
+            return q;
+        }
+        const ALL_QUESTIONS = buildQuestionBank();
+
+        // ตรวจสอบสิทธิ์แอดมินจากค่า isAdmin ที่ส่งมาจาก Google Sheet (TRUE/FALSE) เท่านั้น
+        function isAdminUser(user = currentUser) {
+            return !!(user && user.isAdmin === true);
+        }
+
+        function renderAdminBadge() {
+            return `<span class="inline-flex items-center px-1.5 py-0.5 rounded-full bg-gradient-to-r from-amber-500 to-rose-500 text-white text-[9px] font-bold shadow-sm shrink-0">👑 แอดมิน</span>`;
+        }
+
+        function switchAuthTab(tab) {
+            ['login', 'register', 'forgot'].forEach(t => {
+                document.getElementById(t + 'Form').classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1));
+                btn.className = t === tab
+                    ? 'flex-1 py-3 text-indigo-600 border-b-2 border-indigo-600 transition'
+                    : 'flex-1 py-3 text-slate-500 border-b-2 border-transparent hover:text-slate-700 transition';
+            });
+            if (tab === 'register' && isSystemClosed()) {
+                document.getElementById('systemClosedBanner').classList.remove('hidden');
+                showSystemClosedOverlay('(ปิดรับสมัครตามเวลาที่กำหนด)');
+            }
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            if (isSystemClosed()) {
+                showSystemClosedOverlay('(ปิดรับสมัครตามเวลาที่กำหนด)');
+                showToast('ระบบนี้สิ้นสุดลงแล้ว เมื่อการสอบกลางภาคเสร็จสิ้นสมบูรณ์', 'error');
+                return;
+            }
+            const name = document.getElementById('regName').value.trim();
+            const email = document.getElementById('regEmail').value.trim().toLowerCase();
+            const password = document.getElementById('regPassword').value;
+            const btn = document.getElementById('btnRegister');
+            btn.disabled = true; btn.textContent = 'กำลังสมัคร...';
+            try {
+                if (GAS_WEB_APP_URL) {
+                    const res = await fetch(GAS_WEB_APP_URL, { method:'POST', body: JSON.stringify({ action:'register', name, email, password }) });
+                    const data = await res.json();
+                    if (!data.success) throw new Error(data.message);
+                }
+                const localUsers = JSON.parse(localStorage.getItem('math_demo_users') || '[]');
+                localUsers.push({ name, email, password });
+                localStorage.setItem('math_demo_users', JSON.stringify(localUsers));
+                showToast('สมัครสมาชิกสำเร็จ! กรุณาเข้าสู่ระบบ', 'success');
+                switchAuthTab('login');
+                document.getElementById('loginEmail').value = email;
+            } catch (err) {
+                showToast(err.message || 'สมัครสมาชิกไม่สำเร็จ', 'error');
+            } finally {
+                btn.disabled = false; btn.textContent = 'สมัครสมาชิก';
+            }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+            const password = document.getElementById('loginPassword').value;
+            const btn = document.getElementById('btnLogin');
+            btn.disabled = true; btn.textContent = 'กำลังตรวจสอบ...';
+            try {
+                let user = null;
+                if (GAS_WEB_APP_URL) {
+                    const res = await fetch(GAS_WEB_APP_URL, { method:'POST', body: JSON.stringify({ action:'login', email, password }) });
+                    const data = await res.json();
+                    if (!data.success) throw new Error(data.message);
+                    user = { name: data.name, email: data.email, isAdmin: data.isAdmin === true };
+                } else {
+                    const found = JSON.parse(localStorage.getItem('math_demo_users') || '[]').find(u => u.email === email && u.password === password);
+                    if (!found) throw new Error('อีเมลหรือรหัสผ่านไม่ถูกต้อง');
+                    user = { name: found.name, email: found.email, isAdmin: false };
+                }
+                currentUser = user;
+                if (user.isAdmin) knownAdminNames[user.name] = true;
+                localStorage.setItem('math_current_user', JSON.stringify(user));
+                requestNotifPermission();
+                showToast('เข้าสู่ระบบสำเร็จ', 'success');
+                showDashboard();
+            } catch (err) {
+                showToast(err.message || 'เข้าสู่ระบบไม่สำเร็จ', 'error');
+            } finally {
+                btn.disabled = false; btn.textContent = 'เข้าสู่ระบบ';
+            }
+        }
+
+        async function handleForgot(e) {
+            e.preventDefault();
+            const email = document.getElementById('forgotEmail').value.trim().toLowerCase();
+            const btn = document.getElementById('btnForgot');
+            btn.disabled = true; btn.textContent = 'กำลังส่ง...';
+            try {
+                if (GAS_WEB_APP_URL) {
+                    const res = await fetch(GAS_WEB_APP_URL, { method:'POST', body: JSON.stringify({ action:'forgot', email }) });
+                    const data = await res.json();
+                    if (!data.success) throw new Error(data.message);
+                    showToast(data.message, 'success');
+                } else {
+                    showToast('ส่งอีเมลจำลองสำเร็จ', 'success');
+                }
+                switchAuthTab('login');
+            } catch (err) {
+                showToast(err.message || 'ไม่พบอีเมลในระบบ', 'error');
+            } finally {
+                btn.disabled = false; btn.textContent = 'ส่งอีเมลยืนยันตัวตน';
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('math_current_user');
+            clearInterval(examTimerInterval);
+            clearInterval(notifPollInterval);
+            clearTimeout(randomGameTimeout);
+            if (activeGameCleanup) { activeGameCleanup(); activeGameCleanup = null; }
+            hideAllSections();
+            document.getElementById('authSection').classList.remove('hidden');
+            document.getElementById('userHeaderInfo').classList.add('hidden');
+            showToast('ออกจากระบบแล้ว', 'success');
+        }
+
+        function openAccountModal() {
+            if (!currentUser) return;
+            document.getElementById('accNewName').value = currentUser.name;
+            document.getElementById('accOldPass').value = '';
+            document.getElementById('accNewPass').value = '';
+            openModal('accountModal');
+        }
+
+        async function handleUpdateProfile(e) {
+            e.preventDefault();
+            if (!currentUser) return;
+            const newName = document.getElementById('accNewName').value.trim();
+            const oldPassword = document.getElementById('accOldPass').value;
+            const newPassword = document.getElementById('accNewPass').value;
+            const btn = document.getElementById('btnSaveAccount');
+            btn.disabled = true; btn.textContent = 'กำลังบันทึก...';
+            try {
+                if (GAS_WEB_APP_URL) {
+                    const res = await fetch(GAS_WEB_APP_URL, {
+                        method: 'POST',
+                        body: JSON.stringify({ action:'updateProfile', email: currentUser.email, newName, oldPassword, newPassword })
+                    });
+                    const data = await res.json();
+                    if (!data.success) throw new Error(data.message);
+                    currentUser.name = data.name || newName;
+                } else {
+                    currentUser.name = newName;
+                }
+                localStorage.setItem('math_current_user', JSON.stringify(currentUser));
+                document.getElementById('headerUserName').textContent = currentUser.name;
+                document.getElementById('dashUserName').textContent = currentUser.name;
+                closeModal('accountModal');
+                showToast('อัปเดตข้อมูลบัญชีสำเร็จ', 'success');
+            } catch (err) {
+                showToast(err.message || 'ไม่สามารถอัปเดตข้อมูลได้', 'error');
+            } finally {
+                btn.disabled = false; btn.textContent = 'บันทึกการเปลี่ยนแปลง';
+            }
+        }
+
+        function hideAllSections() {
+            ['authSection', 'dashboardSection', 'examSection', 'resultSection'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+        }
+
+        function showDashboard() {
+            clearInterval(examTimerInterval);
+            clearTimeout(randomGameTimeout);
+            if (activeGameCleanup) { activeGameCleanup(); activeGameCleanup = null; }
+            hideAllSections();
+            document.getElementById('dashboardSection').classList.remove('hidden');
+            document.getElementById('userHeaderInfo').classList.remove('hidden');
+            document.getElementById('headerUserName').textContent = currentUser.name;
+            document.getElementById('headerUserEmail').textContent = currentUser.email;
+            document.getElementById('dashUserName').textContent = currentUser.name;
+            document.getElementById('adminBadgeHeader').classList.toggle('hidden', !isAdminUser());
+            document.getElementById('composerAvatar').textContent = String(currentUser.name || 'U').trim().charAt(0).toUpperCase();
+            updateBonusPointsUI();
+            updateNotifDot();
+            lucide.createIcons();
+            loadLeaderboard();
+            loadComments();
+            startNotifPolling();
+        }
+
+        function updateBonusPointsUI() {
+            const el = document.getElementById('dashBonusPoints');
+            if (el) el.textContent = (bonusPoints >= 0 ? '+' : '') + bonusPoints;
+        }
+
+        async function loadLeaderboard() {
+            const chart = document.getElementById('leaderboardChart');
+            if (!chart) return;
+            let list = [];
+            if (GAS_WEB_APP_URL) {
+                try {
+                    const res = await fetch(GAS_WEB_APP_URL, { method:'POST', body: JSON.stringify({ action:'getLeaderboard' }) });
+                    const data = await res.json();
+                    if (data.success && Array.isArray(data.leaderboard)) list = data.leaderboard;
+                } catch (e) { console.error(e); }
+            }
+            if (list.length === 0) {
+                chart.innerHTML = `<p class="text-sm text-slate-500 self-center py-8 font-medium">ยังไม่มีผู้ทำคะแนน</p>`;
+                return;
+            }
+            list.forEach(u => { if (u.isAdmin === true) knownAdminNames[u.name] = true; });
+            const top = list.slice(0, 6);
+            chart.innerHTML = top.map((u, idx) => {
+                const pct = Math.max(18, Math.round((u.score / (u.total || 10)) * 100));
+                const isFirst = idx === 0;
+                const barColor = isFirst
+                    ? 'bg-gradient-to-t from-amber-500 to-yellow-400'
+                    : idx === 1 ? 'bg-gradient-to-t from-indigo-600 to-indigo-400'
+                    : 'bg-gradient-to-t from-slate-500 to-slate-400';
+                const mm = String(Math.floor((u.timeTaken || 0) / 60)).padStart(2, '0');
+                const ss = String((u.timeTaken || 0) % 60).padStart(2, '0');
+                return `
+                    <div class="flex flex-col items-center min-w-[76px] flex-1 max-w-[110px]">
+                        <div class="h-7 flex items-end justify-center mb-1">
+                            ${isFirst ? '<span class="text-2xl crown-float">👑</span>' : `<span class="text-[11px] font-bold text-slate-500">#${idx + 1}</span>`}
+                        </div>
+                        <span class="text-[11px] font-extrabold text-slate-800 mb-1">${u.score}/${u.total || 10}</span>
+                        <div class="w-full h-28 bg-slate-200/70 rounded-t-xl flex items-end overflow-hidden">
+                            <div class="w-full ${barColor} rounded-t-xl transition-all duration-500" style="height:${pct}%"></div>
+                        </div>
+                        <div class="flex flex-col items-center mt-1.5 w-full">
+                            <p class="text-[11px] font-semibold text-slate-800 truncate w-full text-center">${escapeHtml(u.name)}</p>
+                            ${u.isAdmin === true ? `<div class="mt-0.5">${renderAdminBadge()}</div>` : ''}
+                        </div>
+                        <p class="text-[10px] text-slate-500">${mm}:${ss}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        let lastSeenDmCount = -1;
+        let lastSeenMentionKey = '';
+        let notifPollInterval = null;
+
+        function startNotifPolling() {
+            clearInterval(notifPollInterval);
+            if (!GAS_WEB_APP_URL || !currentUser) return;
+            notifPollInterval = setInterval(async () => {
+                if (!currentUser) return;
+                const userName = currentUser.name;
+                try {
+                    // 1. เช็กแชทส่วนตัว (DM) ใหม่ และรีเฟรชหน้าต่างแชทอัตโนมัติถ้าเปิดอยู่
+                    const dmRes = await fetch(GAS_WEB_APP_URL, {
+                        method: 'POST',
+                        body: JSON.stringify({ action: 'getDMs' })
+                    });
+                    const dmData = await dmRes.json();
+                    if (!currentUser || !currentUser.name) return;
+                    if (dmData.success && Array.isArray(dmData.messages)) {
+                        const incoming = dmData.messages.filter(m => m.to === currentUser?.name);
+                        if (lastSeenDmCount >= 0 && incoming.length > lastSeenDmCount) {
+                            const newest = incoming[incoming.length - 1];
+                            addNotification(userName, newest.from, newest.text);
+                            pushScreenNotification('ข้อความใหม่จาก ' + newest.from, newest.text);
+                            showToast('มีข้อความใหม่จาก ' + newest.from, 'success');
+                        }
+                        lastSeenDmCount = incoming.length;
+
+                        const chatModalEl = document.getElementById('chatModal');
+                        if (chatModalEl && !chatModalEl.classList.contains('hidden')) {
+                            renderDmMessages(true);
+                        }
+                    }
+
+                    // 2. เช็กการแท็ก @ชื่อเรา ในฟีดพูดคุยข้ามเครื่อง
+                    const cRes = await fetch(GAS_WEB_APP_URL, {
+                        method: 'POST',
+                        body: JSON.stringify({ action: 'getComments' })
+                    });
+                    const cData = await cRes.json();
+                    if (!currentUser) return;
+                    if (cData.success && Array.isArray(cData.comments)) {
+                        const mentions = cData.comments.filter(c =>
+                            c.name !== userName &&
+                            String(c.message || '').includes('@' + userName)
+                        );
+                        if (mentions.length > 0) {
+                            const newestTag = mentions[0];
+                            const tagKey = `${newestTag.postId || newestTag.timestamp}_${newestTag.name}`;
+                            if (lastSeenMentionKey && tagKey !== lastSeenMentionKey) {
+                                addNotification(userName, newestTag.name, newestTag.message);
+                                pushScreenNotification('แท็กใหม่จาก ' + newestTag.name, newestTag.message);
+                                showToast(newestTag.name + ' แท็กชื่อคุณในฟีด', 'success');
+                            }
+                            lastSeenMentionKey = tagKey;
+                        }
+                    }
+                } catch (e) { console.error(e); }
+            }, 10000); // เช็กข้อความและแท็กใหม่ทุกๆ 10 วินาที
+        }
+
+        function startExam(mode) {
+            currentExamMode = mode || 'fun';
+            examQuestions = shuffleArray([...ALL_QUESTIONS]).slice(0, 10);
+            userAnswers = new Array(examQuestions.length).fill(null);
+            currentQIndex = 0;
+            examSeconds = 0;
+            hideAllSections();
+            document.getElementById('examSection').classList.remove('hidden');
+            document.getElementById('examModeBadge').textContent = currentExamMode === 'fun' ? 'โหมดสนุก (สุ่มเกม)' : 'โหมดจริงจัง';
+            document.getElementById('btnPlayGameDuringExam').classList.toggle('hidden', currentExamMode !== 'fun');
+            document.getElementById('qTotal').textContent = examQuestions.length;
+            clearInterval(examTimerInterval);
+            examTimerInterval = setInterval(() => {
+                examSeconds++;
+                const mm = String(Math.floor(examSeconds / 60)).padStart(2, '0');
+                const ss = String(examSeconds % 60).padStart(2, '0');
+                document.getElementById('examTimer').textContent = `${mm}:${ss}`;
+            }, 1000);
+            clearTimeout(randomGameTimeout);
+            if (currentExamMode === 'fun') scheduleRandomGame();
+            renderQuestion();
+        }
+
+        function scheduleRandomGame() {
+            const delayMs = (Math.floor(Math.random() * 6) + 2) * 60 * 1000;
+            randomGameTimeout = setTimeout(() => {
+                if (!document.getElementById('examSection').classList.contains('hidden') && Math.random() < 0.75) {
+                    const g = ARCADE_GAMES[Math.floor(Math.random() * ARCADE_GAMES.length)];
+                    openGameModal();
+                    launchArcadeGame(g.id, g.name);
+                }
+            }, delayMs);
+        }
+
+        function renderQuestion() {
+            const q = examQuestions[currentQIndex];
+            document.getElementById('qCurrent').textContent = currentQIndex + 1;
+            document.getElementById('qTopic').textContent = q.t;
+            document.getElementById('qText').textContent = q.q;
+            document.getElementById('examProgressBar').style.width = `${((currentQIndex + 1) / examQuestions.length) * 100}%`;
+            const optsEl = document.getElementById('qOptions');
+            optsEl.innerHTML = q.o.map((opt, i) => {
+                const active = userAnswers[currentQIndex] === i;
+                return `<button type="button" onclick="selectOption(${i})" class="w-full text-left px-4 py-3 rounded-2xl border text-sm font-medium transition ${
+                    active ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-white text-slate-800 border-slate-200 hover:bg-indigo-50 hover:border-indigo-300'
+                }"><span class="font-bold mr-2">${['ก','ข','ค','ง'][i]}.</span>${escapeHtml(opt)}</button>`;
+            }).join('');
+            document.getElementById('btnPrevQ').disabled = currentQIndex === 0;
+            document.getElementById('btnNextQ').classList.toggle('hidden', currentQIndex === examQuestions.length - 1);
+            document.getElementById('btnSubmitExam').classList.toggle('hidden', currentQIndex !== examQuestions.length - 1);
+        }
+
+        function selectOption(idx) { userAnswers[currentQIndex] = idx; renderQuestion(); }
+        function prevQuestion() { if (currentQIndex > 0) { currentQIndex--; renderQuestion(); } }
+        function nextQuestion() { if (currentQIndex < examQuestions.length - 1) { currentQIndex++; renderQuestion(); } }
+
+        async function submitExam() {
+            clearInterval(examTimerInterval);
+            clearTimeout(randomGameTimeout);
+            let score = 0;
+            examQuestions.forEach((q, i) => { if (userAnswers[i] === q.a) score++; });
+            const mm = String(Math.floor(examSeconds / 60)).padStart(2, '0');
+            const ss = String(examSeconds % 60).padStart(2, '0');
+            hideAllSections();
+            document.getElementById('resultSection').classList.remove('hidden');
+            document.getElementById('resScore').textContent = score;
+            document.getElementById('resTotal').textContent = examQuestions.length;
+            document.getElementById('resTimeText').textContent = `ใช้เวลา ${mm}:${ss}`;
+            document.getElementById('resBonus').textContent = (bonusPoints >= 0 ? '+' : '') + bonusPoints;
+
+            document.getElementById('proofReviewList').innerHTML = examQuestions.map((q, i) => {
+                const ok = userAnswers[i] === q.a;
+                return `<div class="p-4 rounded-2xl border ${ok ? 'bg-emerald-50/60 border-emerald-200' : 'bg-rose-50/60 border-rose-200'}">
+                    <div class="flex items-start justify-between gap-2">
+                        <p class="text-sm font-bold text-slate-900">${i + 1}. ${escapeHtml(q.q)}</p>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${ok ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">${ok ? 'ถูก' : 'ผิด'}</span>
+                    </div>
+                    <p class="text-xs text-slate-700 mt-1.5">คำตอบที่ถูก: <strong>${['ก','ข','ค','ง'][q.a]}. ${escapeHtml(q.o[q.a])}</strong></p>
+                    <p class="text-xs text-indigo-800 bg-white/80 rounded-xl p-2.5 mt-2 border border-indigo-100"><strong>บทพิสูจน์:</strong> ${escapeHtml(q.p)}</p>
+                </div>`;
+            }).join('');
+
+            if (GAS_WEB_APP_URL && currentUser) {
+                try {
+                    await fetch(GAS_WEB_APP_URL, {
+                        method: 'POST',
+                        body: JSON.stringify({ action:'saveScore', name:currentUser.name, email:currentUser.email, score, total:examQuestions.length, timeTaken:examSeconds, bonusPoints })
+                    });
+                } catch (e) { console.error(e); }
+            }
+        }
+
+        const ARCADE_GAMES = [
+            { id:'chess', name:'1. หมากรุกสากล 5×5', desc:'เดินตามกติกาสากลจริง กินขุนดำชนะ' },
+            { id:'fish', name:'2. ปลาหนีนักล่า', desc:'แตะหลบฉลามให้รอดนานที่สุด' },
+            { id:'war', name:'3. สงครามระยะสั้น', desc:'กดยิงโจมตีป้อมศัตรูให้แตกไวที่สุด' },
+            { id:'fire', name:'4. เก็บลูกไฟ 🔥', desc:'เก็บ 🔥 ให้ครบ ระวังระเบิด (-แต้ม)' },
+            { id:'reaction', name:'5. ทดสอบปฏิกิริยา', desc:'แตะทันทีที่จอเปลี่ยนเป็นสีเขียว' },
+            { id:'memory', name:'6. จำตำแหน่งไพ่', desc:'เปิดจับคู่สัญลักษณ์คณิตศาสตร์ 4 คู่' },
+            { id:'mathrush', name:'7. คิดเลขสายฟ้าแลบ', desc:'ตอบโจทย์มุมใน 15 วินาที' },
+            { id:'typing', name:'8. พิมพ์ไวกู้โลก', desc:'พิมพ์ศัพท์เรขาคณิตให้ไวและเป๊ะ' },
+            { id:'simon', name:'9. จำลำดับแสง', desc:'กดตามสีที่กระพริบให้ครบ 4 จังหวะ' },
+            { id:'whack', name:'10. ตบมุมฉาก 90°', desc:'แตะเฉพาะ 90° ให้ครบ 5 ครั้ง' }
+        ];
+
+        function openGameModal() {
+            const sel = document.getElementById('gameSelector');
+            sel.innerHTML = ARCADE_GAMES.map(g => `
+                <button onclick="launchArcadeGame('${g.id}', '${g.name}')" class="w-full text-left p-3 rounded-2xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 transition flex items-center justify-between gap-2">
+                    <div>
+                        <p class="text-xs font-bold text-slate-900">${g.name}</p>
+                        <p class="text-[11px] text-slate-500">${g.desc}</p>
+                    </div>
+                    <i data-lucide="play-circle" class="w-5 h-5 text-indigo-600 shrink-0"></i>
+                </button>
+            `).join('');
+            document.getElementById('gameSelector').classList.remove('hidden');
+            document.getElementById('gameArena').classList.add('hidden');
+            document.getElementById('gameArena').classList.remove('flex');
+            document.getElementById('gameModalTitle').textContent = 'คลัง 10 มินิเกมอาร์เคด';
+            openModal('gameModal');
+            lucide.createIcons();
+        }
+        function backToGameSelector() {
+            if (activeGameCleanup) { activeGameCleanup(); activeGameCleanup = null; }
+            document.getElementById('gameSelector').classList.remove('hidden');
+            document.getElementById('gameArena').classList.add('hidden');
+            document.getElementById('gameArena').classList.remove('flex');
+            document.getElementById('gameModalTitle').textContent = 'คลัง 10 มินิเกมอาร์เคด';
+        }
+        function closeGameModal() {
+            if (activeGameCleanup) { activeGameCleanup(); activeGameCleanup = null; }
+            closeModal('gameModal');
+        }
+        function finishArcadeGame(delta, msg) {
+            if (activeGameCleanup) { activeGameCleanup(); activeGameCleanup = null; }
+            const clamped = Math.max(-100, Math.min(100, Math.round(delta)));
+            bonusPoints += clamped;
+            localStorage.setItem('math_bonus_points', String(bonusPoints));
+            updateBonusPointsUI();
+            showToast(`${msg} (${clamped >= 0 ? '+' : ''}${clamped} แต้ม)`, clamped >= 0 ? 'success' : 'error');
+            if (clamped < 0 && !document.getElementById('examSection').classList.contains('hidden')) {
+                const wrap = document.getElementById('examBlurWrapper');
+                wrap.classList.add('blur-penalty');
+                setTimeout(() => wrap.classList.remove('blur-penalty'), 5000);
+            }
+            closeGameModal();
+        }
+        function launchArcadeGame(id, title) {
+            if (activeGameCleanup) { activeGameCleanup(); activeGameCleanup = null; }
+            document.getElementById('gameSelector').classList.add('hidden');
+            document.getElementById('gameArena').classList.remove('hidden');
+            document.getElementById('gameArena').classList.add('flex');
+            document.getElementById('gameModalTitle').textContent = title;
+            const inst = document.getElementById('gameInstruction');
+            const area = document.getElementById('gamePlayArea');
+            area.innerHTML = '';
+            if (id === 'chess') startMiniChess(inst, area);
+            else if (id === 'fish') startFishEscape(inst, area);
+            else if (id === 'war') startMiniWar(inst, area);
+            else if (id === 'fire') startFireballGame(inst, area);
+            else if (id === 'reaction') startReactionGame(inst, area);
+            else if (id === 'memory') startMemoryGame(inst, area);
+            else if (id === 'mathrush') startMathRushGame(inst, area);
+            else if (id === 'typing') startTypingGame(inst, area);
+            else if (id === 'simon') startSimonGame(inst, area);
+            else if (id === 'whack') startWhackGame(inst, area);
+        }
+
+        function startMiniChess(inst, area) {
+            inst.textContent = 'หมากรุกสากล 5×5: แตะหมากขาวเดินตามกติกาสากล กินขุนดำ (♚) ชนะ +90!';
+            let board = [['♜','♝','♚','♞','♜'],['♟','♟','♟','♟','♟'],['','','','',''],['♙','♙','♙','♙','♙'],['♖','♗','♔','♘','♖']];
+            let selected = null, legalTargets = [];
+            const isW = p => ['♔','♖','♗','♘','♙'].includes(p), isB = p => ['♚','♜','♝','♞','♟'].includes(p);
+            function getMoves(r, c, col, enemy) {
+                const p = board[r][c], m = [], ok = (nr, nc) => nr >= 0 && nr < 5 && nc >= 0 && nc < 5;
+                const push = (nr, nc) => { if (!ok(nr, nc) || col(board[nr][nc])) return false; m.push({ r:nr, c:nc }); return board[nr][nc] === ''; };
+                if (p === '♙') { if (ok(r-1,c) && !board[r-1][c]) m.push({ r:r-1, c }); if (ok(r-1,c-1) && enemy(board[r-1][c-1])) m.push({ r:r-1, c:c-1 }); if (ok(r-1,c+1) && enemy(board[r-1][c+1])) m.push({ r:r-1, c:c+1 }); }
+                else if (p === '♟') { if (ok(r+1,c) && !board[r+1][c]) m.push({ r:r+1, c }); if (ok(r+1,c-1) && enemy(board[r+1][c-1])) m.push({ r:r+1, c:c-1 }); if (ok(r+1,c+1) && enemy(board[r+1][c+1])) m.push({ r:r+1, c:c+1 }); }
+                else if (p === '♘' || p === '♞') [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]].forEach(([dr,dc]) => push(r+dr, c+dc));
+                else if (p === '♔' || p === '♚') { for (let dr=-1; dr<=1; dr++) for (let dc=-1; dc<=1; dc++) if (dr || dc) push(r+dr, c+dc); }
+                else if (p === '♖' || p === '♜') [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr,dc]) => { for (let s=1; s<5; s++) if (!push(r+dr*s, c+dc*s)) break; });
+                else if (p === '♗' || p === '♝') [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([dr,dc]) => { for (let s=1; s<5; s++) if (!push(r+dr*s, c+dc*s)) break; });
+                return m;
+            }
+            function render() {
+                area.innerHTML = '';
+                const g = document.createElement('div');
+                g.className = 'grid grid-cols-5 gap-1 bg-slate-700 p-1.5 rounded-xl select-none';
+                for (let r=0; r<5; r++) for (let c=0; c<5; c++) {
+                    const isT = legalTargets.some(t => t.r===r && t.c===c), isS = selected && selected.r===r && selected.c===c;
+                    const btn = document.createElement('button');
+                    btn.className = `w-11 h-11 rounded-lg text-2xl flex items-center justify-center ${((r+c)%2===0)?'bg-amber-50':'bg-amber-300'} ${isS?'ring-2 ring-indigo-600':''} ${isT?'ring-2 ring-emerald-500':''}`;
+                    btn.textContent = board[r][c];
+                    if (isT && !board[r][c]) btn.innerHTML = '<span class="w-3 h-3 rounded-full bg-emerald-500/70"></span>';
+                    btn.onclick = () => {
+                        if (selected && legalTargets.some(t => t.r===r && t.c===c)) {
+                            const cap = board[r][c]; board[r][c] = board[selected.r][selected.c]; board[selected.r][selected.c] = '';
+                            if (board[r][c]==='♙' && r===0) board[r][c]='♖';
+                            selected = null; legalTargets = [];
+                            if (cap==='♚') return finishArcadeGame(90, 'รุกฆาตขุนดำสำเร็จ!');
+                            const all = [];
+                            for (let br=0; br<5; br++) for (let bc=0; bc<5; bc++) if (isB(board[br][bc])) getMoves(br, bc, isB, isW).forEach(t => all.push({ br, bc, nr:t.r, nc:t.c, cap:board[t.r][t.c] }));
+                            if (!all.length) return finishArcadeGame(90, 'หมากดำหมดตาเดิน คุณชนะ!');
+                            const bm = all.find(x => x.cap==='♔') || all.find(x => x.cap) || all[Math.floor(Math.random()*all.length)];
+                            board[bm.nr][bm.nc] = board[bm.br][bm.bc]; board[bm.br][bm.bc] = '';
+                            if (bm.cap==='♔') return finishArcadeGame(-40, 'ขุนขาวถูกกิน!');
+                            render(); return;
+                        }
+                        if (isW(board[r][c])) { selected = { r, c }; legalTargets = getMoves(r, c, isW, isB); } else { selected = null; legalTargets = []; }
+                        render();
+                    };
+                    g.appendChild(btn);
+                }
+                area.appendChild(g);
+            }
+            render();
+        }
+        function startFishEscape(inst, area) {
+            inst.textContent = 'แตะสลับเลนซ้าย/ขวา เพื่อหลบฉลามให้รอด 10 วินาที!';
+            let lane = 1, sharkLane = 0, sec = 0, running = true;
+            area.innerHTML = `<div class="w-full max-w-[220px] space-y-3 text-center"><div class="text-xs font-bold text-indigo-700">รอดแล้ว: <span id="fSec">0</span> / 10 วิ</div><div id="fGrid" class="grid grid-cols-3 gap-2 bg-sky-100 p-3 rounded-2xl text-3xl h-28 items-center"></div><div class="flex gap-2"><button id="fL" class="flex-1 py-2 rounded-xl bg-sky-600 text-white font-bold text-sm">◀ ซ้าย</button><button id="fR" class="flex-1 py-2 rounded-xl bg-sky-600 text-white font-bold text-sm">ขวา ▶</button></div></div>`;
+            const draw = () => { const g = document.getElementById('fGrid'); if (!g) return; g.innerHTML = [0,1,2].map(i => `<div>${i===sharkLane?'🦈':''}<br>${i===lane?'🐠':''}</div>`).join(''); };
+            document.getElementById('fL').onclick = () => { lane = Math.max(0, lane-1); draw(); };
+            document.getElementById('fR').onclick = () => { lane = Math.min(2, lane+1); draw(); };
+            draw();
+            const iv = setInterval(() => { if (!running) return; sec++; document.getElementById('fSec').textContent = sec; sharkLane = Math.floor(Math.random()*3); draw(); if (sharkLane===lane) { running=false; clearInterval(iv); finishArcadeGame(-40,'โดนฉลามงับแล้ว!'); } else if (sec>=10) { running=false; clearInterval(iv); finishArcadeGame(80,'ปลาหนีฉลามรอดสำเร็จ!'); } }, 1000);
+            activeGameCleanup = () => { running = false; clearInterval(iv); };
+        }
+        function startMiniWar(inst, area) {
+            inst.textContent = 'กดโจมตีให้ไวเพื่อทำลายป้อมศัตรูก่อนป้อมเราพัง!';
+            let myHp = 100, enHp = 100;
+            area.innerHTML = `<div class="w-full space-y-3 text-center"><div class="flex justify-between text-xs font-bold"><span class="text-emerald-600">ป้อมเรา: <span id="wMy">100</span></span><span class="text-rose-600">ศัตรู: <span id="wEn">100</span></span></div><div class="text-4xl py-2">🏰 ⚔️ 🏯</div><button id="wAtk" class="w-full py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm active:scale-95 transition">โจมตี! 🔥</button></div>`;
+            const iv = setInterval(() => { myHp -= 6; const el = document.getElementById('wMy'); if (el) el.textContent = Math.max(0,myHp); if (myHp<=0) { clearInterval(iv); finishArcadeGame(-50,'ป้อมเราแตกแล้ว!'); } }, 600);
+            document.getElementById('wAtk').onclick = () => { enHp -= 10; document.getElementById('wEn').textContent = Math.max(0,enHp); if (enHp<=0) { clearInterval(iv); finishArcadeGame(85,'ทำลายป้อมศัตรูสำเร็จ!'); } };
+            activeGameCleanup = () => clearInterval(iv);
+        }
+        function startFireballGame(inst, area) {
+            inst.textContent = 'เก็บ 🔥 ให้ครบ 5 ลูก! ห้ามกดโดน 💣 🧊 🌵 (โดนหักแต้ม)';
+            let got = 0, score = 0, running = true;
+            const hud = document.createElement('div'); hud.className = 'text-xs font-bold text-indigo-700 mb-2'; hud.textContent = 'เก็บลูกไฟ: 0 / 5 | แต้มรอบนี้: 0';
+            const grid = document.createElement('div'); grid.className = 'grid grid-cols-3 gap-2 w-full max-w-[230px]';
+            area.appendChild(hud); area.appendChild(grid);
+            const bads = ['💣','🧊','🌵'];
+            function spawn() {
+                if (!running) return; grid.innerHTML = ''; const fIdx = Math.floor(Math.random()*6);
+                for (let i=0; i<6; i++) {
+                    const isF = i===fIdx, bt = document.createElement('button');
+                    bt.className = 'h-14 rounded-xl bg-slate-100 hover:bg-slate-200 text-2xl transition active:scale-90';
+                    bt.textContent = isF ? '🔥' : bads[Math.floor(Math.random()*bads.length)];
+                    bt.onclick = () => { if (!running) return; if (isF) { got++; score+=18; if (got>=5) { running=false; finishArcadeGame(score,'เก็บลูกไฟครบ 5 ลูก!'); return; } } else { score-=30; if (score<=-90) { running=false; finishArcadeGame(-100,'โดนของต้องห้ามรัวๆ!'); return; } } hud.textContent = `เก็บลูกไฟ: ${got} / 5 | แต้มรอบนี้: ${score}`; spawn(); };
+                    grid.appendChild(bt);
+                }
+            }
+            spawn(); const sp = setInterval(spawn, 1500); activeGameCleanup = () => { running = false; clearInterval(sp); };
+        }
+        function startReactionGame(inst, area) {
+            inst.textContent = 'รอให้กล่องเปลี่ยนเป็นสีเขียวแล้วแตะให้ไวที่สุด!';
+            const box = document.createElement('button'); box.className = 'w-full h-40 rounded-2xl bg-rose-500 text-white font-bold text-lg shadow flex items-center justify-center'; box.textContent = 'รอสีเขียว...'; area.appendChild(box);
+            let state = 'wait', startT = 0;
+            const t = setTimeout(() => { state='go'; startT=performance.now(); box.className='w-full h-40 rounded-2xl bg-emerald-500 text-white font-extrabold text-2xl shadow flex items-center justify-center'; box.textContent='กดเลย! ⚡'; }, Math.random()*2000+1200);
+            box.onclick = () => { if (state==='wait') { clearTimeout(t); finishArcadeGame(-30,'กดก่อนสีเขียว!'); } else { const ms=Math.round(performance.now()-startT); finishArcadeGame(ms<300?100:ms<450?75:40,`ความเร็ว ${ms} ms`); } };
+            activeGameCleanup = () => clearTimeout(t);
+        }
+        function startMemoryGame(inst, area) {
+            inst.textContent = 'เปิดจับคู่สัญลักษณ์คณิตศาสตร์ให้ครบ 4 คู่!';
+            const syms = shuffleArray(['∠','∠','≅','≅','∆','∆','π','π']); let open=[], matched=0, locked=false, moves=0;
+            const grid = document.createElement('div'); grid.className = 'grid grid-cols-4 gap-2 w-full max-w-[250px]';
+            syms.forEach(s => {
+                const b = document.createElement('button'); b.className = 'h-14 rounded-xl bg-indigo-600 text-white text-xl font-bold shadow'; b.textContent = '?';
+                b.onclick = () => {
+                    if (locked || b.dataset.done || open.includes(b)) return;
+                    b.textContent=s; b.className='h-14 rounded-xl bg-amber-100 text-indigo-900 text-xl font-bold shadow'; open.push(b);
+                    if (open.length===2) { moves++; locked=true; setTimeout(() => { if (open[0].textContent===open[1].textContent) { open[0].dataset.done=open[1].dataset.done='1'; open[0].className=open[1].className='h-14 rounded-xl bg-emerald-200 text-emerald-900 text-xl font-bold'; matched++; if (matched===4) finishArcadeGame(Math.max(20,110-moves*10),`จับคู่ครบใน ${moves} ครั้ง!`); } else open.forEach(x=>{x.textContent='?';x.className='h-14 rounded-xl bg-indigo-600 text-white text-xl font-bold shadow';}); open=[]; locked=false; }, 400); }
+                };
+                grid.appendChild(b);
+            });
+            area.appendChild(grid);
+        }
+        function startMathRushGame(inst, area) {
+            inst.textContent = 'ตอบโจทย์มุมให้ได้มากที่สุดใน 15 วินาที!';
+            let score = 0, timeLeft = 15, ans = 0;
+            area.innerHTML = `<div class="w-full text-center space-y-3"><div class="flex justify-between text-xs font-bold"><span class="text-indigo-600">เวลา: <span id="mrT">15</span> วิ</span><span class="text-emerald-600">ถูก: <span id="mrS">0</span></span></div><div id="mrQ" class="text-xl font-extrabold text-slate-900 py-2"></div><div id="mrO" class="grid grid-cols-2 gap-2"></div></div>`;
+            function nextQ() {
+                const a=Math.floor(Math.random()*140)+20; ans=180-a; document.getElementById('mrQ').textContent=`180° - ${a}° = ?`;
+                const box=document.getElementById('mrO'); box.innerHTML='';
+                shuffleArray([ans,ans+10,ans-10,ans+5]).forEach(o=>{ const bt=document.createElement('button'); bt.className='py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-indigo-50 font-bold text-sm'; bt.textContent=o; bt.onclick=()=>{ if(o===ans){score++;document.getElementById('mrS').textContent=score;nextQ();} else timeLeft=Math.max(0,timeLeft-2); }; box.appendChild(bt); });
+            }
+            nextQ(); const iv=setInterval(()=>{ timeLeft--; const el=document.getElementById('mrT'); if(el) el.textContent=timeLeft; if(timeLeft<=0){clearInterval(iv); finishArcadeGame(Math.min(100,score*20),`ตอบถูก ${score} ข้อ!`);} }, 1000);
+            activeGameCleanup = () => clearInterval(iv);
+        }
+        function startTypingGame(inst, area) {
+            const words = ['เส้นขนาน','มุมแย้ง','สามเหลี่ยม','บทพิสูจน์','มุมภายนอก'], target = words[Math.floor(Math.random()*words.length)];
+            inst.textContent = 'พิมพ์คำด้านล่างให้ตรงเป๊ะแล้วกดส่ง!'; const st = Date.now();
+            area.innerHTML = `<div class="w-full space-y-3 text-center"><div class="text-2xl font-extrabold text-indigo-700">${target}</div><input id="tpI" type="text" class="w-full px-3 py-2 rounded-xl border border-indigo-300 text-center text-sm outline-none" placeholder="พิมพ์ที่นี่..."><button id="tpB" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-xs">ส่งคำตอบ</button></div>`;
+            document.getElementById('tpB').onclick = () => { if (document.getElementById('tpI').value.trim()===target) { const sec=(Date.now()-st)/1000; finishArcadeGame(sec<4?100:sec<7?70:40,`พิมพ์ถูกใน ${sec.toFixed(1)} วิ`); } else finishArcadeGame(-25,'พิมพ์ไม่ตรงคำที่กำหนด'); };
+        }
+        function startSimonGame(inst, area) {
+            inst.textContent = 'ดูสีที่กระพริบแล้วกดตามให้ครบ 4 จังหวะ!';
+            const cols=['bg-rose-500','bg-sky-500','bg-emerald-500','bg-amber-400'], seq=Array.from({length:4},()=>Math.floor(Math.random()*4)); let ui=0, ready=false;
+            const g=document.createElement('div'); g.className='grid grid-cols-2 gap-3 w-full max-w-[200px]';
+            const btns=cols.map((c,idx)=>{ const b=document.createElement('button'); b.className=`h-20 rounded-2xl ${c} opacity-60 transition shadow`; b.onclick=()=>{ if(!ready)return; if(idx===seq[ui]){ui++;if(ui===4)finishArcadeGame(85,'จำลำดับแสงแม่นยำ!');}else finishArcadeGame(-35,'กดลำดับสีผิด!'); }; g.appendChild(b); return b; });
+            area.appendChild(g);
+            seq.forEach((si,step)=>setTimeout(()=>{ btns[si].classList.add('opacity-100','scale-105'); setTimeout(()=>btns[si].classList.remove('opacity-100','scale-105'),320); if(step===3)setTimeout(()=>{ready=true;inst.textContent='ตาคุณแล้ว!';},420); }, 600*(step+1)));
+        }
+        function startWhackGame(inst, area) {
+            inst.textContent = 'แตะเฉพาะ "90°" ให้ครบ 5 ครั้ง!';
+            let hits=0, running=true;
+            const hud=document.createElement('div'); hud.className='text-xs font-bold text-indigo-700 mb-2'; hud.textContent='เก็บแล้ว: 0 / 5';
+            const grid=document.createElement('div'); grid.className='grid grid-cols-3 gap-2 w-full max-w-[230px]';
+            area.appendChild(hud); area.appendChild(grid);
+            const angs=['45°','60°','120°','135°'];
+            function draw(){ if(!running)return; grid.innerHTML=''; const rIdx=Math.floor(Math.random()*6); for(let i=0;i<6;i++){ const is90=i===rIdx, bt=document.createElement('button'); bt.className=`h-14 rounded-xl font-extrabold text-sm border ${is90?'bg-amber-400 text-slate-900 border-amber-500':'bg-white text-slate-600 border-slate-200'}`; bt.textContent=is90?'90°':angs[Math.floor(Math.random()*angs.length)]; bt.onclick=()=>{ if(!running)return; if(is90){hits++;hud.textContent=`เก็บแล้ว: ${hits} / 5`;if(hits>=5){running=false;finishArcadeGame(85,'ตบมุมฉากครบ 5 ครั้ง!');}else draw();} }; grid.appendChild(bt); } }
+            draw(); const sp=setInterval(draw,1200); activeGameCleanup=()=>{running=false;clearInterval(sp);};
+        }
+
+        // ==========================================
+        // Social Feed, Formatting, @แจ้งเตือน, แชทส่วนตัว
+        // ==========================================
+        function getLocalLikes() { return JSON.parse(localStorage.getItem('math_comment_likes') || '{}'); }
+        function getAvatarColor(name) {
+            const colors = ['from-indigo-500 to-violet-500','from-emerald-500 to-teal-500','from-rose-500 to-pink-500','from-amber-500 to-orange-500','from-sky-500 to-blue-500'];
+            let sum = 0; for (let i=0; i<name.length; i++) sum += name.charCodeAt(i);
+            return colors[sum % colors.length];
+        }
+        function wrapTextFormat(inputId, marker) {
+            const el = document.getElementById(inputId);
+            if (!el) return;
+            const start = el.selectionStart, end = el.selectionEnd;
+            const val = el.value;
+            const selected = val.slice(start, end) || 'ข้อความ';
+            el.value = val.slice(0, start) + marker + selected + marker + val.slice(end);
+            el.focus();
+            el.setSelectionRange(start + marker.length, start + marker.length + selected.length);
+        }
+        function formatPostMessage(msg) {
+            return escapeHtml(msg)
+                .replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold">$1</strong>')
+                .replace(/(^|[^\*])\*([^\*\n]+?)\*(?!\*)/g, '$1<em class="italic">$2</em>')
+                .replace(/#([^\s#@]+)/g, `<span class="text-indigo-600 font-semibold">#$1</span>`)
+                .replace(/@([^\s#@]+)/g, `<span class="text-rose-600 font-semibold bg-rose-50 px-1 rounded">@$1</span>`)
+                .replace(/\n/g, '<br>');
+        }
+
+        function getNotifications() { return JSON.parse(localStorage.getItem('math_notifs') || '[]'); }
+        function addNotification(targetName, fromName, text) {
+            const list = getNotifications();
+            list.unshift({ targetName, fromName, text, time: new Date().toLocaleString('th-TH'), read: false });
+            localStorage.setItem('math_notifs', JSON.stringify(list.slice(0, 30)));
+            updateNotifDot();
+        }
+        async function renderDmMessages(silent = false) {
+            const target = document.getElementById('dmTargetInput').value.trim();
+            const box = document.getElementById('dmMessagesBox');
+            const badge = document.getElementById('dmTargetAdminBadge');
+            if (badge) badge.innerHTML = (target && knownAdminNames[target]) ? renderAdminBadge() : '';
+            if (!target || !currentUser) {
+                box.innerHTML = `<p class="text-slate-400 text-center py-8">พิมพ์ชื่อเพื่อนด้านบนเพื่อเริ่มแชทส่วนตัว</p>`;
+                return;
+            }
+            if (!silent) {
+                box.innerHTML = `<p class="text-slate-400 text-center py-8">กำลังโหลดข้อความ...</p>`;
+            }
+            let msgs = [];
+            if (GAS_WEB_APP_URL) {
+                try {
+                    const res = await fetch(GAS_WEB_APP_URL, {
+                        method: 'POST',
+                        body: JSON.stringify({ action: 'getDMs' })
+                    });
+                    const data = await res.json();
+                    if (data.success && Array.isArray(data.messages)) {
+                        if (!currentUser || !currentUser.name) return;
+                        msgs = data.messages.filter(m =>
+                            (m.from === currentUser?.name && m.to === target) ||
+                            (m.from === target && m.to === currentUser?.name)
+                        );
+                    }
+                } catch (e) { console.error(e); }
+            }
+            if (msgs.length === 0) {
+                const key = getDmKey(currentUser.name, target);
+                msgs = getDmData()[key] || [];
+            }
+            const prevScrollBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+            box.innerHTML = msgs.length === 0 ? `<p class="text-slate-400 text-center py-8">ยังไม่มีแชทกับ ${escapeHtml(target)}</p>`
+                : msgs.map(m => {
+                    const isMine = m.from === currentUser.name;
+                    const isSenderAdmin = isMine ? isAdminUser() : !!knownAdminNames[m.from];
+                    return `<div class="flex ${isMine ? 'justify-end' : 'justify-start'}">
+                        <div class="max-w-[82%] px-3 py-2 rounded-2xl ${isMine ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-slate-800'}">
+                            ${isSenderAdmin ? `<div class="mb-0.5">${renderAdminBadge()}</div>` : ''}
+                            <div class="text-xs break-words">${formatPostMessage(m.text)}</div>
+                            <div class="text-[9px] opacity-70 text-right mt-0.5">${escapeHtml(m.time)}</div>
+                        </div>
+                    </div>`;
+                }).join('');
+            if (!silent || prevScrollBottom) box.scrollTop = box.scrollHeight;
+        }
+        function updateNotifDot() {
+            if (!currentUser) return;
+            const dot = document.getElementById('notifDot');
+            if (dot) dot.classList.toggle('hidden', !getNotifications().some(n => !n.read && String(currentUser.name).includes(n.targetName)));
+        }
+        function openNotifModal() {
+            const box = document.getElementById('notifList');
+            const list = getNotifications();
+            box.innerHTML = list.length === 0 ? `<p class="text-slate-400 text-center py-6">ยังไม่มีการแจ้งเตือน</p>`
+                : list.map(n => `<div class="p-3 rounded-xl bg-rose-50 border border-rose-100"><div class="font-bold text-rose-700">@${escapeHtml(n.targetName)} โดย ${escapeHtml(n.fromName)}</div><div class="text-slate-700 mt-0.5">${escapeHtml(n.text)}</div></div>`).join('');
+            list.forEach(n => { if (currentUser && String(currentUser.name).includes(n.targetName)) n.read = true; });
+            localStorage.setItem('math_notifs', JSON.stringify(list));
+            updateNotifDot(); openModal('notifModal');
+        }
+        function clearNotifs() { localStorage.setItem('math_notifs', '[]'); updateNotifDot(); document.getElementById('notifList').innerHTML = `<p class="text-slate-400 text-center py-6">ล้างแล้ว</p>`; }
+
+        function getDmData() { return JSON.parse(localStorage.getItem('math_dm_data') || '{}'); }
+        function getDmKey(a, b) { return [String(a||'').trim(), String(b||'').trim()].sort().join('__'); }
+        function openChatModal() {
+            const friends = new Set();
+            JSON.parse(localStorage.getItem('math_demo_users') || '[]').forEach(u => friends.add(u.name));
+            JSON.parse(localStorage.getItem('math_demo_comments') || '[]').forEach(c => friends.add(c.name));
+            Object.keys(knownAdminNames).forEach(n => friends.add(n));
+            document.getElementById('dmFriendsList').innerHTML = [...friends].filter(n => n && (!currentUser || n !== currentUser.name)).map(n => `<option value="${escapeHtml(n)}">`).join('');
+            renderDmMessages(); openModal('chatModal');
+        }
+        async function sendDmMessage(e) {
+            e.preventDefault();
+            const target = document.getElementById('dmTargetInput').value.trim();
+            const inp = document.getElementById('dmMessageInput');
+            const text = inp.value.trim();
+            if (!target || !text || !currentUser) return;
+
+            inp.value = '';
+            // บันทึกสำรองในเครื่อง
+            const key = getDmKey(currentUser.name, target);
+            const data = getDmData(); if (!data[key]) data[key] = [];
+            data[key].push({ from: currentUser.name, to: target, text: text, time: new Date().toLocaleTimeString('th-TH', { hour:'2-digit', minute:'2-digit' }) });
+            localStorage.setItem('math_dm_data', JSON.stringify(data));
+
+            // ส่งไปบันทึกใน Google Sheet (GAS)
+            if (GAS_WEB_APP_URL) {
+                try {
+                    const res = await fetch(GAS_WEB_APP_URL, {
+                        method: 'POST',
+                        body: JSON.stringify({ action: 'sendDM', from: currentUser.name, to: target, text: text })
+                    });
+                    const resData = await res.json();
+                    if (!resData.success) showToast(resData.message || 'ส่งเข้าเซิร์ฟเวอร์ไม่สำเร็จ', 'error');
+                } catch (err) {
+                    console.error(err);
+                    showToast('เชื่อมต่อระบบแชทไม่สำเร็จ', 'error');
+                }
+            }
+            renderDmMessages();
+        }
+
+        function toggleLikeFast(btn, key) {
+            const likes = getLocalLikes();
+            if (!likes[key]) likes[key] = { count: 0, liked: false };
+            likes[key].liked = !likes[key].liked;
+            likes[key].count = Math.max(0, likes[key].count + (likes[key].liked ? 1 : -1));
+            localStorage.setItem('math_comment_likes', JSON.stringify(likes));
+            btn.className = `flex items-center gap-1 text-xs font-medium transition active:scale-125 ${likes[key].liked ? 'text-rose-600' : 'text-slate-500 hover:text-rose-500'}`;
+            btn.innerHTML = `<span>${likes[key].liked ? '❤️' : '🤍'}</span><span>ถูกใจ${likes[key].count > 0 ? ` (${likes[key].count})` : ''}</span>`;
+        }
+
+        function renderTrendingHashtags(list) {
+            const box = document.getElementById('trendingHashtagsBox');
+            const el = document.getElementById('trendingHashtagsList');
+            const counts = {};
+            list.forEach(c => {
+                const m = String(c.message || '').match(/#([^\s#@]+)/g);
+                if (m) m.forEach(tag => { counts[tag] = (counts[tag] || 0) + 1; });
+            });
+            const sorted = Object.entries(counts).sort((a,b) => b[1]-a[1]).slice(0, 6);
+            if (!sorted.length) { box.classList.add('hidden'); return; }
+            box.classList.remove('hidden');
+            el.innerHTML = sorted.map(([tag, cnt], i) => `<button type="button" onclick="document.getElementById('commentInput').value='${escapeHtml(tag)} '; document.getElementById('commentInput').focus();" class="px-2.5 py-1 rounded-full bg-white border border-indigo-200 text-indigo-700 text-[11px] font-semibold hover:bg-indigo-100">${i===0?'🔥':''}${escapeHtml(tag)} <span class="text-slate-400">(${cnt})</span></button>`).join('');
+        }
+
+        async function loadComments() {
+            const container = document.getElementById('commentsList');
+            if (!container) return;
+            let list = [];
+            if (GAS_WEB_APP_URL) {
+                try {
+                    const res = await fetch(GAS_WEB_APP_URL, { method:'POST', body: JSON.stringify({ action:'getComments' }) });
+                    const data = await res.json();
+                    if (data.success && Array.isArray(data.comments)) list = data.comments;
+                } catch (e) { console.error(e); }
+            }
+            const local = JSON.parse(localStorage.getItem('math_demo_comments') || '[]');
+            if (list.length === 0) list = local;
+            renderTrendingHashtags(list);
+            if (list.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">ยังไม่มีโพสต์ มาเริ่มโพสต์แรกกันเลย!</p>`;
+                return;
+            }
+            const likes = getLocalLikes();
+            container.innerHTML = list.map((c, idx) => {
+                const name = String(c.name || 'ผู้ใช้งาน');
+                if (c.isAdmin === true) knownAdminNames[name] = true;
+                const key = escapeHtml(`${name}_${c.timestamp || idx}`);
+                const ls = likes[key] || { count:0, liked:false };
+                const isPostAdmin = c.isAdmin === true;
+                return `<div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm">
+                    <div class="flex items-start gap-2.5">
+                        <div class="w-9 h-9 rounded-full bg-gradient-to-br ${getAvatarColor(name)} text-white font-bold text-sm flex items-center justify-center shrink-0">${escapeHtml(name.trim().charAt(0).toUpperCase())}</div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-2 flex-wrap">
+                                <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
+                                    <span class="font-bold text-slate-900 text-xs sm:text-sm truncate">${escapeHtml(name)}</span>
+                                    ${isPostAdmin ? renderAdminBadge() : ''}
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <span class="text-[10px] text-slate-400">${escapeHtml(c.timestamp || '')}</span>
+                                    ${isAdminUser() ? `<button type="button" onclick="openDeletePostModal('${escapeHtml(String(c.postId || ''))}', ${Number(c.rowIndex || 0)})" class="px-2 py-0.5 rounded-lg text-[10px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition" title="ลบโพสต์นี้">🗑️ ลบ</button>` : ''}
+                                </div>
+                            </div>
+                            <p class="text-slate-700 text-xs sm:text-sm mt-1 break-words">${formatPostMessage(c.message)}</p>
+                            <div class="flex items-center flex-wrap gap-4 mt-2.5 pt-2 border-t border-slate-100">
+                                <button type="button" onclick="toggleLikeFast(this, '${key}')" class="flex items-center gap-1 text-xs font-medium active:scale-125 ${ls.liked?'text-rose-600':'text-slate-500 hover:text-rose-500'}"><span>${ls.liked?'❤️':'🤍'}</span><span>ถูกใจ${ls.count>0?` (${ls.count})`:''}</span></button>
+                                <button type="button" onclick="document.getElementById('commentInput').focus(); document.getElementById('commentInput').value='@${escapeHtml(name)} ';" class="flex items-center gap-1 text-xs text-slate-500 hover:text-indigo-600"><span>💬</span><span>ตอบกลับ</span></button>
+                                <button type="button" onclick="openChatModal(); document.getElementById('dmTargetInput').value='${escapeHtml(name)}'; renderDmMessages();" class="flex items-center gap-1 text-xs text-slate-500 hover:text-emerald-600"><span>📩</span><span>แชทส่วนตัว</span></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        async function handleAddComment(e) {
+            e.preventDefault();
+            const input = document.getElementById('commentInput');
+            const msg = input.value.trim();
+            if (!msg || !currentUser) return;
+            const tags = msg.match(/@([^\s#@]+)/g);
+            if (tags) tags.forEach(t => addNotification(t.slice(1), currentUser.name, msg));
+            const local = JSON.parse(localStorage.getItem('math_demo_comments') || '[]');
+            local.unshift({ name: currentUser.name, email: currentUser.email, isAdmin: isAdminUser(), message: msg, timestamp: new Date().toLocaleString('th-TH') });
+            localStorage.setItem('math_demo_comments', JSON.stringify(local.slice(0, 50)));
+            if (GAS_WEB_APP_URL) {
+                try {
+                    await fetch(GAS_WEB_APP_URL, { method:'POST', body: JSON.stringify({ action:'addComment', name:currentUser.name, email:currentUser.email, message:msg }) });
+                } catch (err) { console.error(err); }
+            }
+            input.value = ''; showToast('โพสต์สำเร็จ', 'success'); loadComments();
+        }
+
+        let pendingDeletePost = null;
+
+        function openDeletePostModal(postId, rowIndex) {
+            if (!isAdminUser() || !currentUser) return;
+            pendingDeletePost = { postId, rowIndex };
+            openModal('confirmDeleteModal');
+        }
+
+        async function confirmDeletePost() {
+            if (!pendingDeletePost || !isAdminUser() || !currentUser) return;
+            const btn = document.getElementById('btnConfirmDeletePost');
+            btn.disabled = true;
+            btn.textContent = 'กำลังลบ...';
+            try {
+                if (GAS_WEB_APP_URL) {
+                    const res = await fetch(GAS_WEB_APP_URL, {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            action: 'deleteComment',
+                            email: currentUser.email,
+                            postId: pendingDeletePost.postId,
+                            rowIndex: pendingDeletePost.rowIndex
+                        })
+                    });
+                    const data = await res.json();
+                    if (!data.success) throw new Error(data.message || 'ลบโพสต์ไม่สำเร็จ');
+                }
+                closeModal('confirmDeleteModal');
+                showToast('ลบโพสต์เรียบร้อยแล้ว', 'success');
+                loadComments();
+            } catch (err) {
+                showToast(err.message || 'เกิดข้อผิดพลาดในการลบโพสต์', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'ลบโพสต์';
+                pendingDeletePost = null;
+            }
+        }
+
+        function openModal(id) { const el = document.getElementById(id); el.classList.remove('hidden'); el.classList.add('flex'); }
+        function closeModal(id) { const el = document.getElementById(id); el.classList.add('hidden'); el.classList.remove('flex'); }
+        function showToast(msg, type = 'success') {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.className = `fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-2xl shadow-lg text-white text-xs font-semibold max-w-[90vw] text-center ${type==='error'?'bg-rose-600':'bg-emerald-600'}`;
+            clearTimeout(t._timer);
+            t._timer = setTimeout(() => t.classList.add('hidden'), 3200);
+        }
+        function escapeHtml(s) {
+            return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+        }
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        window.onload = function() {
+            lucide.createIcons();
+            if (isSystemClosed()) {
+                showSystemClosedOverlay('(ประกาศเตือน: เลยเวลาที่เปิดให้ใช้งานระบบแล้ว)');
+                return;
+            }
+            const saved = localStorage.getItem('math_current_user');
+            if (saved) {
+                try { currentUser = JSON.parse(saved); showDashboard(); } catch (e) { localStorage.removeItem('math_current_user'); }
+            }
+        };
+        function requestNotifPermission() {
+            if ("Notification" in window && Notification.permission === "default") {
+               Notification.requestPermission();
+            }
+        }
+
+        // ฟังก์ชันยิงแจ้งเตือนเด้งนอกหน้าเว็บ
+        function pushScreenNotification(title, body) {
+            if ("Notification" in window && Notification.permission === "granted") {
+               new Notification(title, { body: body });
+            }
+        }
+
+        // จับเวลาปิดระบบอัตโนมัติทุก 1 วินาที เมื่อถึงเวลา SYSTEM_CLOSE_TIME ให้เด้งจอดำทันที
+        setInterval(() => {
+            if (isSystemClosed()) showSystemClosedOverlay();
+        }, 1000);
+    </script>
+</body>
+</html>
